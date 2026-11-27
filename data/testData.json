@@ -1,0 +1,48 @@
+{
+  "user": {
+    "name": "QA Tester",
+    "password": "Test@12345",
+    "title": "Mr",
+    "birth_date": "10",
+    "birth_month": "5",
+    "birth_year": "1995",
+    "firstname": "Quinn",
+    "lastname": "Tester",
+    "company": "Acme QA",
+    "address1": "1 Test Street",
+    "address2": "Suite 200",
+    "country": "Canada",
+    "state": "Ontario",
+    "city": "Toronto",
+    "zipcode": "M5V1A1",
+    "mobile_number": "5550100200"
+  },
+  "products": [
+    {
+      "id": 1,
+      "name": "Blue Top",
+      "price": 500,
+      "category": "Women > Tops",
+      "availability": "In Stock",
+      "condition": "New",
+      "brand": "Polo"
+    },
+    {
+      "id": 2,
+      "name": "Men Tshirt",
+      "price": 400
+    }
+  ],
+  "search": {
+    "term": "jeans",
+    "results": ["Soft Stretch Jeans", "Regular Fit Straight Jeans", "Grunt Blue Slim Fit Jeans"]
+  },
+  "card": {
+    "name": "Quinn Tester",
+    "number": "4111111111111111",
+    "cvc": "311",
+    "expiryMonth": "12",
+    "expiryYear": "2030"
+  },
+  "orderComment": "Please deliver between 9am and 5pm."
+}
