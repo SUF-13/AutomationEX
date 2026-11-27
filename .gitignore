@@ -11,3 +11,10 @@ node_modules/
 
 # Playwright MCP output
 /.playwright-mcp/
+
+# Allure
+/allure-results/
+/allure-report/
+
+# Test accounts awaiting cleanup
+/.leftover-accounts.jsonl

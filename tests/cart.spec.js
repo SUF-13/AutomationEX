@@ -1,13 +1,14 @@
 // @ts-check
-import { test, expect, openHomePage } from '../fixtures/test';
+import { test, expect } from '../fixtures/test';
+import { registerHooks } from '../hooks/testHooks';
 import testData from '../data/testData.json';
+
+registerHooks();
 
 const [first, second] = testData.products;
 const { term, results } = testData.search;
 
-test('TC8: Add Products in Cart', async ({ homePage, header, productsPage, cartModal, cartPage }) => {
-  await openHomePage(homePage);
-
+test('TC8: Add Products in Cart', async ({ header, productsPage, cartModal, cartPage }) => {
   await test.step('4. Open Products', () => header.openProducts());
   await test.step('5-6. Add first product and continue shopping', async () => {
     await productsPage.products.addToCart(0);
@@ -30,8 +31,6 @@ test('TC8: Add Products in Cart', async ({ homePage, header, productsPage, cartM
 
 test('TC9: Verify Product quantity in Cart', async ({ page, homePage, productDetailPage, cartModal, cartPage }) => {
   const quantity = 4;
-  await openHomePage(homePage);
-
   await test.step('4-5. Open a product from the home page', async () => {
     await homePage.products.viewProduct(0);
     await expect(page).toHaveURL(new RegExp(`/product_details/${first.id}$`));
@@ -51,8 +50,6 @@ test('TC9: Verify Product quantity in Cart', async ({ page, homePage, productDet
 });
 
 test('TC10: Remove Products From Cart', async ({ page, homePage, header, cartModal, cartPage }) => {
-  await openHomePage(homePage);
-
   await test.step('4. Add products to cart', async () => {
     for (const index of [0, 1]) {
       await homePage.products.addToCart(index);
@@ -72,8 +69,7 @@ test('TC10: Remove Products From Cart', async ({ page, homePage, header, cartMod
   });
 });
 
-test('TC11: Search Products and Verify Cart After Login', async ({ page, homePage, header, productsPage, cartModal, cartPage, loginPage, account }) => {
-  await test.step('2. Navigate to the home page', () => homePage.goto());
+test('TC11: Search Products and Verify Cart After Login', async ({ page, header, productsPage, cartModal, cartPage, loginPage, account }) => {
   await test.step('3-4. Open ALL PRODUCTS page', async () => {
     await header.openProducts();
     await expect(page).toHaveURL(/\/products$/);

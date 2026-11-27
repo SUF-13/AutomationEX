@@ -1,5 +1,8 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
+import os from 'node:os';
+
+const BASE_URL = 'https://automationexercise.com';
 
 /**
  * @see https://playwright.dev/docs/test-configuration
@@ -16,13 +19,30 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* The public site answers 503 under heavier parallel load. */
   workers: process.env.CI ? 1 : 2,
-  /* Terminal log plus an HTML report; open it with `npx playwright show-report`. */
-  reporter: [['list'], ['html', { open: 'never' }]],
+  globalSetup: './hooks/globalSetup.js',
+  globalTeardown: './hooks/globalTeardown.js',
+  /* Terminal log, Playwright HTML report (`npx playwright show-report`) and Allure results (`npm run report`). */
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    [
+      'allure-playwright',
+      {
+        resultsDir: 'allure-results',
+        environmentInfo: { baseURL: BASE_URL, os: `${os.type()} ${os.release()}`, node: process.version },
+      },
+    ],
+  ],
+  /* Implicit waits: how long assertions, actions and navigations keep retrying. */
+  expect: { timeout: 10_000 },
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    baseURL: 'https://automationexercise.com',
+    baseURL: BASE_URL,
     testIdAttribute: 'data-qa',
-    screenshot: 'only-on-failure',
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
+    /* The afterEach hook in hooks/testHooks.js takes the failure screenshot. */
+    screenshot: 'off',
     trace: 'retain-on-failure',
   },
 

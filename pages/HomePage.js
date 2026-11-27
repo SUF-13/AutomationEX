@@ -1,5 +1,6 @@
 // @ts-check
 import { ProductGrid } from './components/ProductGrid';
+import { navigate } from '../utils/navigation';
 
 export class HomePage {
   /** @param {import('@playwright/test').Page} page */
@@ -10,6 +11,6 @@ export class HomePage {
   }
 
   async goto() {
-    await this.page.goto('/');
+    await navigate(this.page, '/');
   }
 }

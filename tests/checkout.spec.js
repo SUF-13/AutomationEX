@@ -1,7 +1,11 @@
 // @ts-check
 import { readFile } from 'node:fs/promises';
-import { test, expect, openHomePage } from '../fixtures/test';
+import { test, expect } from '../fixtures/test';
+import { registerHooks } from '../hooks/testHooks';
 import testData from '../data/testData.json';
+import { attachScreenshot } from '../utils/screenshot';
+
+registerHooks();
 
 const ordered = testData.products;
 const total = ordered.reduce((sum, product) => sum + product.price, 0);
@@ -11,8 +15,6 @@ test('TC12: Download Invoice after purchase order', async ({
   accountStatusPage, checkoutPage, paymentPage, orderPlacedPage, newUser,
 }, testInfo) => {
   test.slow(); // Full purchase journey on a public site.
-  await openHomePage(homePage);
-
   await test.step('4. Add products to cart', async () => {
     for (const index of ordered.keys()) {
       await homePage.products.addToCart(index);
@@ -79,6 +81,7 @@ test('TC12: Download Invoice after purchase order', async ({
     await expect(paymentPage.successMessage).toHaveText('Your order has been placed successfully!');
     await paymentPage.submitOrder();
     await expect(orderPlacedPage.heading).toHaveText(/order placed!/i);
+    await attachScreenshot(page, testInfo, 'order-placed');
   });
   await test.step('19. Download invoice', async () => {
     const download = await orderPlacedPage.downloadInvoice();

@@ -13,8 +13,8 @@ import { CheckoutPage } from '../pages/CheckoutPage';
 import { PaymentPage } from '../pages/PaymentPage';
 import { OrderPlacedPage } from '../pages/OrderPlacedPage';
 import { buildUser, createAccount, deleteAccount } from '../utils/account';
-
-const AD_HOSTS = /googlesyndication|doubleclick|fundingchoices|adservice|adtrafficquality/;
+import { createLogger } from '../utils/logger';
+import { blockAds } from '../utils/popups';
 
 /**
  * @template T
@@ -37,14 +37,16 @@ export const test = base.extend(
    *   productDetailPage: ProductDetailPage, cartPage: CartPage, checkoutPage: CheckoutPage,
    *   paymentPage: PaymentPage, orderPlacedPage: OrderPlacedPage,
    *   newUser: ReturnType<typeof buildUser>, account: ReturnType<typeof buildUser>,
-   * }, {}, import('@playwright/test').PlaywrightTestArgs>}
+   *   logger: ReturnType<typeof createLogger>,
+   * }, {}, import('@playwright/test').PlaywrightTestArgs & import('@playwright/test').PlaywrightTestOptions>}
    */
   ({
-    // Ad overlays on the site intercept clicks.
     page: async ({ page }, use) => {
-      await page.route(AD_HOSTS, (route) => route.abort());
+      await blockAds(page);
       await use(page);
     },
+
+    logger: async ({ page, baseURL }, use) => use(createLogger(page, String(baseURL))),
 
     header: pageObject(Header),
     cartModal: pageObject(CartModal),
@@ -73,17 +75,5 @@ export const test = base.extend(
     },
   }),
 );
-
-/**
- * Steps 2-3 of most test cases.
- * @param {HomePage} homePage
- */
-export async function openHomePage(homePage) {
-  await test.step('Navigate to the home page', () => homePage.goto());
-  await test.step('Verify home page is visible', async () => {
-    await expect(homePage.page).toHaveTitle('Automation Exercise');
-    await expect(homePage.slider).toBeVisible();
-  });
-}
 
 export { expect };

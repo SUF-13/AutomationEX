@@ -1,10 +1,11 @@
 // @ts-check
-import { test, expect, openHomePage } from '../fixtures/test';
+import { test, expect } from '../fixtures/test';
+import { registerHooks } from '../hooks/testHooks';
 import { buildUser } from '../utils/account';
 
-test('TC1: Register User', async ({ homePage, header, loginPage, signupPage, accountStatusPage, newUser }) => {
-  await openHomePage(homePage);
+registerHooks();
 
+test('TC1: Register User', async ({ header, loginPage, signupPage, accountStatusPage, newUser }) => {
   await test.step('4-5. Open Signup / Login', async () => {
     await header.openSignupLogin();
     await expect(loginPage.signupHeading).toBeVisible();
@@ -33,9 +34,7 @@ test('TC1: Register User', async ({ homePage, header, loginPage, signupPage, acc
   });
 });
 
-test('TC2: Login User with correct email and password', async ({ homePage, header, loginPage, accountStatusPage, account }) => {
-  await openHomePage(homePage);
-
+test('TC2: Login User with correct email and password', async ({ header, loginPage, accountStatusPage, account }) => {
   await test.step('4-5. Open Signup / Login', async () => {
     await header.openSignupLogin();
     await expect(loginPage.loginHeading).toBeVisible();
@@ -50,9 +49,7 @@ test('TC2: Login User with correct email and password', async ({ homePage, heade
   });
 });
 
-test('TC3: Login User with incorrect email and password', async ({ homePage, header, loginPage }) => {
-  await openHomePage(homePage);
-
+test('TC3: Login User with incorrect email and password', async ({ header, loginPage }) => {
   await test.step('4-5. Open Signup / Login', async () => {
     await header.openSignupLogin();
     await expect(loginPage.loginHeading).toBeVisible();
@@ -63,9 +60,7 @@ test('TC3: Login User with incorrect email and password', async ({ homePage, hea
   });
 });
 
-test('TC4: Logout User', async ({ page, homePage, header, loginPage, account }) => {
-  await openHomePage(homePage);
-
+test('TC4: Logout User', async ({ page, header, loginPage, account }) => {
   await test.step('4-5. Open Signup / Login', async () => {
     await header.openSignupLogin();
     await expect(loginPage.loginHeading).toBeVisible();
@@ -82,9 +77,7 @@ test('TC4: Logout User', async ({ page, homePage, header, loginPage, account }) 
   });
 });
 
-test('TC5: Register User with existing email', async ({ homePage, header, loginPage, account }) => {
-  await openHomePage(homePage);
-
+test('TC5: Register User with existing email', async ({ header, loginPage, account }) => {
   await test.step('4-5. Open Signup / Login', async () => {
     await header.openSignupLogin();
     await expect(loginPage.signupHeading).toBeVisible();

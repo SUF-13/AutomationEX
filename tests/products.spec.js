@@ -1,13 +1,14 @@
 // @ts-check
-import { test, expect, openHomePage } from '../fixtures/test';
+import { test, expect } from '../fixtures/test';
+import { registerHooks } from '../hooks/testHooks';
 import testData from '../data/testData.json';
+
+registerHooks();
 
 const [product] = testData.products;
 const { term, results } = testData.search;
 
-test('TC6: Verify All Products and product detail page', async ({ page, homePage, header, productsPage, productDetailPage }) => {
-  await openHomePage(homePage);
-
+test('TC6: Verify All Products and product detail page', async ({ page, header, productsPage, productDetailPage }) => {
   await test.step('4-5. Open ALL PRODUCTS page', async () => {
     await header.openProducts();
     await expect(page).toHaveURL(/\/products$/);
@@ -30,9 +31,7 @@ test('TC6: Verify All Products and product detail page', async ({ page, homePage
   });
 });
 
-test('TC7: Search Product', async ({ page, homePage, header, productsPage }) => {
-  await openHomePage(homePage);
-
+test('TC7: Search Product', async ({ page, header, productsPage }) => {
   await test.step('4-5. Open ALL PRODUCTS page', async () => {
     await header.openProducts();
     await expect(page).toHaveURL(/\/products$/);
