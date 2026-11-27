@@ -1,4 +1,5 @@
 // @ts-check
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect } from '../fixtures/test';
 import { attachScreenshot } from '../utils/screenshot';
@@ -33,7 +34,10 @@ export function registerHooks() {
       );
     }
     logger.log(`TEST END ${testInfo.status} after ${testInfo.duration} ms`);
-    await testInfo.attach('execution.log', { body: logger.text(), contentType: 'text/plain' });
+    // Written to a file, not only into the report, so CI can archive it by name.
+    const logPath = testInfo.outputPath('execution.log');
+    await writeFile(logPath, logger.text());
+    await testInfo.attach('execution.log', { path: logPath, contentType: 'text/plain' });
   });
 
   test.afterAll(({ browserName }) => {

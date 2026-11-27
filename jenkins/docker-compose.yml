@@ -1,0 +1,22 @@
+# Local Jenkins for this project. The Docker socket gives it root-level control of Docker,
+# so it listens on this machine only. Do not expose it to a network.
+name: automationex-ci
+
+services:
+  jenkins:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?Set JENKINS_ADMIN_PASSWORD}
+      REPO_URL: ${REPO_URL:-https://github.com/SUF-13/AutomationEX.git}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The socket belongs to group root inside Docker Desktop.
+    group_add:
+      - "0"
+
+volumes:
+  jenkins_home:

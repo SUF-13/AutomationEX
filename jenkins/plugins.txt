@@ -1,0 +1,5 @@
+configuration-as-code
+job-dsl
+workflow-aggregator
+git
+allure-jenkins-plugin:3.0.0

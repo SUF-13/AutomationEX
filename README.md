@@ -48,7 +48,7 @@ flowchart TD
         R[Reporting<br/>Allure, HTML and list reporters<br/>steps, screenshots, logs, traces]
     end
 
-    CI[GitHub Actions<br/>.github/workflows/playwright.yml]
+    CI[CI<br/>Jenkinsfile with Docker,<br/>GitHub Actions]
     APP((automationexercise.com))
 
     CI --> Suites
@@ -82,6 +82,52 @@ flowchart TD
 | API test data | `data/api/` | Endpoints, payloads, expected results and JSON schemas. |
 | Utilities | `utils/` | Reusable helpers, listed below. |
 | Configuration | `playwright.config.js` | Base URL, `data-qa` test ids, browsers, retries, workers, timeouts, reporters. |
+
+## Docker
+
+```sh
+docker build -t automationex-tests .
+docker run --init --ipc=host --name automationex automationex-tests                 # all tests
+docker run --init --ipc=host --rm automationex-tests npx playwright test --project=api
+docker cp automationex:/app/allure-results .                                        # collect results
+docker rm automationex
+```
+
+The image is based on `mcr.microsoft.com/playwright`, which includes the browsers. **Its tag and the `@playwright/test` version must be upgraded together.** Inside the container `CI=true` applies: 1 worker and 2 retries.
+
+## Jenkins
+
+`Jenkinsfile` is a declarative pipeline that checks out the repository, builds the image, runs the UI and API tests in a container, publishes the Allure report, and archives `allure-results/`, `test-results/` (screenshots, logs, traces) and `playwright-report/`.
+
+### Start a local Jenkins
+
+Docker Desktop must be running. Choose your own password:
+
+```sh
+echo "JENKINS_ADMIN_PASSWORD=<your password>" > jenkins/.env    # ignored by git
+docker compose -f jenkins/docker-compose.yml up -d --build
+```
+
+1. Open http://localhost:8080 and log in as `admin`.
+2. Run the `automationex` job once. This first build also registers the triggers.
+3. Open the build and choose **Allure Report**.
+
+The job reads `Jenkinsfile` from the `main` branch on GitHub, so changes must be pushed first. To use another repository, set `REPO_URL` in `jenkins/.env`.
+
+Stop it with `docker compose -f jenkins/docker-compose.yml down`. Add `-v` to also delete its jobs and history.
+
+### Triggers
+
+| Trigger | Setting |
+|---------|---------|
+| New commits | Jenkins polls the repository every 5 minutes (`pollSCM`) |
+| Schedule | Nightly at about 02:00, Jenkins time (UTC), while the computer and Docker are running (`cron`) |
+
+A GitHub webhook cannot reach a Jenkins on `localhost`. On a public server, `githubPush()` can replace polling.
+
+### Security
+
+The Docker socket mounted into Jenkins gives it root-level control of Docker. The compose file binds Jenkins to this computer only; do not expose it to a network.
 
 ## API tests
 
@@ -148,7 +194,7 @@ Playwright's built-in fixtures launch and close the browser.
 | Logs | `execution.log` on each test case: navigations, console errors, page errors, failed responses from the site |
 | Trace of a failure | `trace: 'retain-on-failure'` |
 
-Results are written to `allure-results/`, which each run clears first. CI uploads both reports as artifacts.
+Results are written to `allure-results/`, which each run clears first. GitHub Actions uploads both reports as artifacts; Jenkins publishes the Allure report and archives the results. Each UI test also saves `execution.log`, and a failure screenshot, in its folder under `test-results/`.
 
 ## Conventions
 
