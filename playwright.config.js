@@ -46,21 +46,29 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
 
-  /* Configure projects for major browsers */
+  /* UI tests run once per browser; API tests need no browser and run once. */
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/api/**',
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: '**/api/**',
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: '**/api/**',
       use: { ...devices['Desktop Safari'] },
+    },
+
+    {
+      name: 'api',
+      testMatch: '**/api/**/*.spec.js',
     },
   ],
 });

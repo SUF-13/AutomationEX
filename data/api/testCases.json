@@ -1,0 +1,111 @@
+{
+  "defaults": {
+    "httpStatus": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "x-content-type-options": "nosniff"
+    },
+    "maxResponseTimeMs": 5000
+  },
+  "catalog": [
+    {
+      "title": "API 1: GET all products list",
+      "method": "GET",
+      "endpoint": "/api/productsList",
+      "expected": {
+        "responseCode": 200,
+        "schema": "productList",
+        "includes": { "id": 1, "name": "Blue Top", "price": "Rs. 500", "brand": "Polo" }
+      }
+    },
+    {
+      "title": "API 2: POST to all products list is not supported",
+      "method": "POST",
+      "endpoint": "/api/productsList",
+      "expected": { "responseCode": 405, "message": "This request method is not supported.", "schema": "message" }
+    },
+    {
+      "title": "API 5: POST search product 'top'",
+      "method": "POST",
+      "endpoint": "/api/searchProduct",
+      "payload": { "search_product": "top" },
+      "expected": { "responseCode": 200, "schema": "productList", "matches": "top" }
+    },
+    {
+      "title": "API 5: POST search product 'tshirt'",
+      "method": "POST",
+      "endpoint": "/api/searchProduct",
+      "payload": { "search_product": "tshirt" },
+      "expected": { "responseCode": 200, "schema": "productList", "matches": "tshirt" }
+    },
+    {
+      "title": "API 5: POST search product 'jean'",
+      "method": "POST",
+      "endpoint": "/api/searchProduct",
+      "payload": { "search_product": "jean" },
+      "expected": { "responseCode": 200, "schema": "productList", "matches": "jean" }
+    }
+  ],
+  "account": {
+    "verifyLogin": {
+      "title": "API 7: POST verify login with valid details",
+      "method": "POST",
+      "endpoint": "/api/verifyLogin",
+      "userFields": ["email", "password"],
+      "expected": { "responseCode": 200, "message": "User exists!", "schema": "message" }
+    },
+    "create": {
+      "title": "API 11: POST create user account",
+      "method": "POST",
+      "endpoint": "/api/createAccount",
+      "expected": { "responseCode": 201, "message": "User created!", "schema": "message" }
+    },
+    "delete": {
+      "title": "API 12: DELETE user account",
+      "method": "DELETE",
+      "endpoint": "/api/deleteAccount",
+      "userFields": ["email", "password"],
+      "expected": { "responseCode": 200, "message": "Account deleted!", "schema": "message" },
+      "loginAfterwards": { "responseCode": 404, "message": "User not found!", "schema": "message" }
+    },
+    "update": {
+      "title": "API 13: PUT update user account",
+      "method": "PUT",
+      "endpoint": "/api/updateAccount",
+      "changes": {
+        "name": "QA Tester Updated",
+        "company": "Acme QA Updated",
+        "address1": "22 Updated Avenue",
+        "state": "British Columbia",
+        "city": "Vancouver",
+        "zipcode": "V5K0A1",
+        "mobile_number": "5550100999"
+      },
+      "expected": { "responseCode": 200, "message": "User updated!", "schema": "message" }
+    },
+    "userDetail": {
+      "title": "API 14: GET user account detail by email",
+      "method": "GET",
+      "endpoint": "/api/getUserDetailByEmail",
+      "userFields": ["email"],
+      "expected": { "responseCode": 200, "schema": "userDetail" }
+    }
+  },
+  "userDetailFields": {
+    "name": "name",
+    "email": "email",
+    "title": "title",
+    "birth_day": "birth_date",
+    "birth_month": "birth_month",
+    "birth_year": "birth_year",
+    "first_name": "firstname",
+    "last_name": "lastname",
+    "company": "company",
+    "address1": "address1",
+    "address2": "address2",
+    "country": "country",
+    "state": "state",
+    "city": "city",
+    "zipcode": "zipcode"
+  }
+}

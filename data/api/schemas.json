@@ -1,0 +1,82 @@
+{
+  "message": {
+    "type": "object",
+    "required": ["responseCode", "message"],
+    "additionalProperties": false,
+    "properties": {
+      "responseCode": { "type": "integer" },
+      "message": { "type": "string" }
+    }
+  },
+  "productList": {
+    "type": "object",
+    "required": ["responseCode", "products"],
+    "additionalProperties": false,
+    "properties": {
+      "responseCode": { "type": "integer" },
+      "products": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["id", "name", "price", "brand", "category"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "integer" },
+            "name": { "type": "string", "minLength": 1 },
+            "price": { "type": "string", "pattern": "^Rs\\. \\d+$" },
+            "brand": { "type": "string", "minLength": 1 },
+            "category": {
+              "type": "object",
+              "required": ["usertype", "category"],
+              "additionalProperties": false,
+              "properties": {
+                "category": { "type": "string", "minLength": 1 },
+                "usertype": {
+                  "type": "object",
+                  "required": ["usertype"],
+                  "additionalProperties": false,
+                  "properties": { "usertype": { "type": "string", "minLength": 1 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "userDetail": {
+    "type": "object",
+    "required": ["responseCode", "user"],
+    "additionalProperties": false,
+    "properties": {
+      "responseCode": { "type": "integer" },
+      "user": {
+        "type": "object",
+        "required": [
+          "id", "name", "email", "title", "birth_day", "birth_month", "birth_year", "first_name", "last_name",
+          "company", "address1", "address2", "country", "state", "city", "zipcode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "title": { "type": "string" },
+          "birth_day": { "type": "string" },
+          "birth_month": { "type": "string" },
+          "birth_year": { "type": "string" },
+          "first_name": { "type": "string" },
+          "last_name": { "type": "string" },
+          "company": { "type": "string" },
+          "address1": { "type": "string" },
+          "address2": { "type": "string" },
+          "country": { "type": "string" },
+          "state": { "type": "string" },
+          "city": { "type": "string" },
+          "zipcode": { "type": "string" }
+        }
+      }
+    }
+  }
+}
